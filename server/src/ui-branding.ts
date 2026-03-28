@@ -205,13 +205,25 @@ function replaceMarkedBlock(html: string, startMarker: string, endMarker: string
   return `${before}${indentedContent}${after}`;
 }
 
+function renderGcEnvMeta(env: NodeJS.ProcessEnv): string {
+  const gcEnv = nonEmpty(env.GC_ENV);
+  const gcBgColor = normalizeHexColor(env.GC_BG_COLOR);
+  if (!gcEnv && !gcBgColor) return "";
+
+  const tags: string[] = [];
+  if (gcEnv) tags.push(`<meta name="gc-env" content="${escapeHtmlAttribute(gcEnv)}" />`);
+  if (gcBgColor) tags.push(`<meta name="gc-bg-color" content="${escapeHtmlAttribute(gcBgColor)}" />`);
+  return tags.join("\n");
+}
+
 export function applyUiBranding(html: string, env: NodeJS.ProcessEnv = process.env): string {
   const branding = getWorktreeUiBranding(env);
   const withFavicon = replaceMarkedBlock(html, FAVICON_BLOCK_START, FAVICON_BLOCK_END, renderFaviconLinks(branding));
+  const brandingMeta = [renderRuntimeBrandingMeta(branding), renderGcEnvMeta(env)].filter(Boolean).join("\n");
   return replaceMarkedBlock(
     withFavicon,
     RUNTIME_BRANDING_BLOCK_START,
     RUNTIME_BRANDING_BLOCK_END,
-    renderRuntimeBrandingMeta(branding),
+    brandingMeta,
   );
 }

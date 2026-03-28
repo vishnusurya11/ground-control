@@ -1,6 +1,7 @@
 node_modules/
 dist/
 .env
+.env.*
 *.tsbuildinfo
 drizzle/meta/
 .vite/
@@ -50,3 +51,8 @@ tests/release-smoke/test-results/
 tests/release-smoke/playwright-report/
 .superset/
 .claude/worktrees/
+
+# Paperclip runtime logs & data (extra safety)
+run-logs/
+*.log
+logs/
